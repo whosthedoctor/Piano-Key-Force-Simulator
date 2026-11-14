@@ -1,10 +1,10 @@
 # Piano Key Force Simulator
 
-Measure the force profile of a real piano key, then reproduce that feel with a force actuator and a mechanical linkage.
+Measure the force profile of a real piano key, design a purely mechanical mechanism (cam, spring, lever) that reproduces that force profile, and install it in a fake piano — a keyboard whose keys feel like a real piano without using a real piano action.
 
 ## Overview
 
-A piano key doesn't just go down — it has a specific feel. It resists, then lets go (escapement), then bottoms out. This project measures that force profile with a load cell and reproduces it with a voice coil actuator, so a key (or a dummy key) feels like a real piano key without needing a real piano action.
+A piano key doesn't just go down — it has a specific feel. It resists, then lets go (escapement), then bottoms out. This project measures that force profile, then reproduces it with a mechanical mechanism instead of electronics or a real hammer action. No actuators, no motors, no power — just a shaped cam and a spring, designed so the key feels like the real thing.
 
 This is a **specification and research project**. The README is the design document. No hardware has been built yet.
 
@@ -12,7 +12,9 @@ This is a **specification and research project**. The README is the design docum
 
 **Phase 1 — Measure:** Press a real piano key with a force sensor and record force vs. key position. Build a force-displacement curve.
 
-**Phase 2 — Simulate:** Use that curve to drive a force actuator attached to a key. When you press the key, the actuator pushes back with the same force the real piano would, including the let-off drop.
+**Phase 2 — Design the mechanism:** Convert that force curve into a mechanical mechanism — a cam profile (plus a spring and a lever) — that produces the same force at every point in the key travel, including the sudden drop at let-off.
+
+**Phase 3 — Build the fake piano:** Install the mechanism under the keys of a keyboard shell, so you have a piano that feels like a real piano but contains no real piano action.
 
 ## Background: What a Piano Key Feels Like
 
@@ -27,9 +29,7 @@ An acoustic piano key is not a simple spring. The force profile (measured at the
 
 The force is also **velocity-dependent**: pressing fast feels different from pressing slow, because you're accelerating the hammer mass (inertia), not just overcoming static force.
 
-## Hardware
-
-### Phase 1 — Measurement Rig
+## Phase 1 — Measurement Rig
 
 | Part | Purpose | Example |
 |------|---------|---------|
@@ -43,103 +43,114 @@ The load cell presses on the key (at the front, where a finger would press). The
 
 **Cost (Phase 1):** ~$20–30 in parts (load cell + HX711 ~$8, ESP32 ~$5, displacement sensor ~$5–15).
 
-### Phase 2 — Simulation Rig
+The electronics exist only in Phase 1 (measurement). The simulation mechanism itself is purely mechanical — no electronics, no power.
 
-| Part | Purpose | Example |
-|------|---------|---------|
-| Voice coil actuator | Apply the programmed force to the key | Voice coil with ~10 mm stroke, ~1 N force |
-| Motor driver | Drive the voice coil with controlled current | H-bridge (e.g., DRV8871) |
-| Load cell (same as Phase 1) | Feedback — measure the actual force the user feels | Same 1 kg load cell |
-| Displacement sensor | Measure key position, to look up the target force | Same sensor as Phase 1 |
-| Microcontroller | Run the control loop | ESP32 (fast enough for 1 kHz loop) |
-| Power supply | Power the voice coil | 12 V, 2 A |
+## Phase 2 — The Mechanical Mechanism
 
-**Why a voice coil:** A voice coil actuator produces a force proportional to current, can change force in milliseconds (fast enough to simulate let-off), and is **back-drivable** (you can push it, and it moves — it doesn't lock up like a lead screw). This is the same principle used in force-feedback joysticks and haptic devices.
+### The Core Idea: A Cam
 
-**Why not a servo or solenoid?** A servo with a linkage is slow and has backlash. A solenoid's force varies strongly with position and is hard to control precisely. A lead screw is not back-drivable — you couldn't press the key.
+A cam is a shaped track (or a shaped disk). A follower — a roller or pin, pushed by a spring — rides on the cam. As the key moves, the follower moves along the cam, and the force the user feels depends on the cam's shape:
 
-**Cost (Phase 2):** ~$50–100 (voice coil $20–50, driver ~$8, power supply ~$10, plus the sensors from Phase 1).
+- Where the cam is **steep**, the spring compresses quickly, and the force is **high**.
+- Where the cam is **flat**, the spring barely compresses, and the force is **low**.
+- Where the cam has a **sudden step down**, the spring suddenly extends, and the force **drops sharply** — this is how you simulate let-off.
 
-## Software
+By shaping the cam correctly, you can reproduce any force-displacement curve. The cam profile is derived from the measured curve: the work the user does (force × displacement) equals the work done compressing the spring, and the cam shape controls how the spring compresses as the key moves.
 
-### Data Collection (Phase 1)
+### The Mechanism
 
-The microcontroller reads the load cell (via HX711) and the displacement sensor, and logs `(position_mm, force_N)` pairs to a file. Press the key slowly and steadily to get a clean curve, and repeat several times to average out noise.
+- The key pivots on a balance rail, like a real piano key.
+- Under the back of the key (or under the middle), a lever connects the key to a follower.
+- The follower rides on the cam, which is fixed to the frame.
+- A spring pushes the follower against the cam.
+- As you press the key, the lever moves the follower along the cam, and the spring resistance (shaped by the cam) is what you feel.
 
-Output: a force-displacement table (e.g., a CSV file).
+### The Let-Off (Escapement)
 
-### Force Control (Phase 2)
+The sudden force drop at let-off is the hardest part to reproduce mechanically. Two options:
 
-The microcontroller runs a control loop at 1 kHz:
+1. **A step in the cam:** The cam profile has a sharp drop at the let-off point. The follower falls off the step, the spring suddenly extends, and the force drops. This is simple but the drop may feel too abrupt or too gradual depending on the step shape.
+2. **A release lever:** A small lever that holds the follower in place until the key reaches the let-off point, then slips off a ledge (like a real piano jack slipping off the hammer). This gives a crisper let-off but adds a moving part.
 
-1. Read the current key position (displacement sensor).
-2. Look up the target force from the measured curve (interpolate between data points).
-3. Read the actual force (load cell).
-4. Adjust the voice coil current (via PWM to the motor driver) to make the actual force match the target force.
-5. Repeat.
+### Designing the Cam
 
-This is a **force-feedback loop**: the load cell measures what the user actually feels, and the controller corrects any error. This compensates for the voice coil's non-linearities and friction in the linkage.
+1. Take the measured force-displacement curve (Phase 1).
+2. Choose a spring (stiffness k) and a lever ratio.
+3. Compute the cam profile: at each key position, the cam radius must be such that the spring compression produces the target force (through the lever ratio).
+4. 3D print the cam (or cut it from a flat plate).
+5. Install it, press the key, measure the actual force profile (using the same load cell rig from Phase 1), and compare to the target.
+6. Iterate: adjust the cam shape where the measured force is too high or too low.
 
-### Mechanical Linkage
+This is a standard cam design problem, and the iteration loop (print → test → adjust) is fast because the cam is a small 3D-printed part.
 
-The voice coil pushes on the key (or on a lever that pushes the key). The linkage should be:
-- **Low friction** (so the user feels the actuator, not the linkage).
-- **Low backlash** (so the force changes crisply at let-off).
-- **Direct** if possible — the voice coil pushing directly on the underside of the key is simplest.
+**Cost (Phase 2):** ~$10–20 (springs, 3D-printed cam and lever, hardware). No electronics.
+
+## Phase 3 — The Fake Piano
+
+A keyboard shell with keys that pivot like piano keys, each key connected to its own copy of the mechanism (cam + spring + lever). The keys can be:
+
+- 3D-printed (PLA or PETG), shaped like piano keys.
+- Or wooden keys, if you want a more realistic feel and weight.
+
+The frame holds the keys on a balance rail and the cams on a fixed rail. Each key is independent (its own cam, spring, and lever), so each key can have its own force profile — or they can all share the same cam shape for simplicity.
+
+The "fake piano" produces no sound on its own. It's a feel simulator — a keyboard that feels like a piano. Sound would come from a separate source (a MIDI controller, a speaker, or a synth) triggered by key position sensors, but that's outside this project's scope. This project is about the feel, not the sound.
+
+**Cost (Phase 3):** Depends on how many keys. A single-key prototype is ~$20 in materials. A full 88-key fake piano would be ~$200–400 in 3D printing and hardware (mostly the cost of 88 cams, springs, and keys).
 
 ## Feasibility Analysis
 
 ### What's Easy
 
 - **Measuring the force profile (Phase 1).** A load cell + HX711 + ESP32 is a standard, well-documented setup. The parts are cheap and the code is straightforward. You can get a clean force-displacement curve in an afternoon.
-- **The concept.** Force-feedback haptics is a well-understood field. The control loop (read position → look up force → drive actuator → measure actual force → correct) is a standard PID loop.
+- **The cam concept.** Cams that produce a specific force profile are a well-understood mechanical design technique. The math (converting a force curve to a cam profile) is straightforward.
+- **Cost.** The mechanism is cheap — 3D-printed parts, a spring, and hardware. No electronics, no power, no actuators.
 
 ### What's Hard
 
-- **Actuator speed.** The let-off force drop happens in ~10–20 ms. The control loop must detect the position, look up the new (lower) force, and reduce the voice coil current in under ~5 ms, or the let-off will feel mushy instead of crisp. A voice coil can respond this fast, but the control loop must run at 1 kHz or faster, and the code must be efficient (no blocking delays).
-- **Back-drivability and friction.** The actuator and linkage must not add noticeable friction. If the linkage is sticky, the user feels the friction, not the programmed force profile. A direct-drive voice coil (pushing straight on the key) minimizes this.
-- **Force accuracy.** The voice coil's force depends on current *and* position (the magnetic field is not perfectly uniform). The feedback loop (using the load cell) compensates for this, but the loop must be fast and stable. If the loop is too slow or oscillates, the key will feel buzzy or spongy.
-- **Inertia.** A real piano key has a hammer with mass. When you press fast, you feel the hammer's inertia (it resists acceleration). A voice coil can simulate static force, but simulating inertia requires the controller to add a force proportional to acceleration (F = m·a), which requires measuring acceleration (by differentiating position twice — noisy) or estimating it. This is the hardest part to get right. The static force profile (slow press) is easy; the dynamic feel (fast press) is hard.
+- **The let-off.** Reproducing the sudden force drop crisply is the hardest part. A cam step can do it, but tuning the step shape so it feels like a real escapement (not too abrupt, not too mushy) takes iteration. A release lever gives a crisper feel but adds complexity.
+- **Inertia.** A real piano key has a hammer with mass. When you press fast, you feel the hammer's inertia (it resists acceleration). A cam + spring is a quasi-static mechanism — the force depends on position, not velocity. It cannot reproduce the inertial feel of a fast press. The static force profile (slow press) will be accurate; the dynamic feel (fast press) will be approximate. This is a fundamental limitation of any mechanism that doesn't have a moving mass like a hammer.
+- **Friction and backlash.** The follower must slide smoothly on the cam, and the lever must not have play. If the mechanism is sticky or loose, the user feels the friction/backlash instead of the programmed force profile. Good 3D printing tolerances and a roller follower (instead of a sliding pin) help.
+- **Consistency across keys.** If you build 88 keys, each cam must be identical (or each key's force profile will differ). 3D printing 88 identical cams is doable but requires good print quality control.
 
 ### Cost
 
 - Phase 1 (measurement): ~$20–30.
-- Phase 2 (simulation): ~$50–100.
-- Total: under $150 for a single-key prototype.
+- Phase 2 (mechanism, single key): ~$10–20.
+- Phase 3 (fake piano, 88 keys): ~$200–400.
+- Total for a single-key prototype: under $50.
 
 ### Verdict
 
-**Feasible as a learning/research project.** Phase 1 (measurement) is straightforward and will work. Phase 2 (simulation) is doable, but the feel won't be perfect — the static force profile will be accurate, but the dynamic/inertial feel will be approximate. It's a good project for learning haptics, control systems, and the physics of piano actions. It's not a replacement for a real piano action, but it will demonstrate the principle.
+**Feasible as a mechanical engineering project.** Phase 1 (measurement) is straightforward. Phase 2 (cam design) is a real design challenge but doable — the iteration loop is fast because the cam is a small 3D-printed part. The static force profile will be accurate; the dynamic/inertial feel will be approximate (no hammer mass). It's a good project for learning cam design, mechanical linkages, and the physics of piano actions. It's not a replacement for a real piano action, but it demonstrates the principle and produces a keyboard that feels remarkably like a piano for slow to moderate playing.
 
 ## How Manufacturers Develop Electronic Piano Actions
 
-Manufacturers (Yamaha, Roland, Kawai, Casio) do **not** use force actuators. They use **mechanical hammer actions**.
+Manufacturers (Yamaha, Roland, Kawai, Casio) do **not** use cams or actuators. They use **mechanical hammer actions**.
 
 ### What They Build
 
-- **Graded hammer action:** A real hammer (a weighted lever) pivots when you press the key. The hammer weight increases from treble to bass (like a real piano — bass hammers are heavier). The resistance you feel is the hammer's weight and inertia, not an actuator.
-- **Escapement:** A mechanical "let-off" notch. As the key approaches the bottom, a jack slips off the hammer, and the hammer flies free. This is a real mechanical escapement, not a programmed force drop. You feel a distinct notch.
+- **Graded hammer action:** A real hammer (a weighted lever) pivots when you press the key. The hammer weight increases from treble to bass (like a real piano — bass hammers are heavier). The resistance you feel is the hammer's weight and inertia, not a cam or a spring.
+- **Escapement:** A mechanical "let-off" notch. As the key approaches the bottom, a jack slips off the hammer, and the hammer flies free. This is a real mechanical escapement, not a cam step. You feel a distinct notch.
 - **Triple sensor:** Sensors (optical or contact) detect the key position at three points: start, let-off, and bottom. This measures velocity (for loudness) and aftertouch (for expression).
 - **Materials:** High-end actions use wooden keys and real hammers (Kawai Grand Feel, Yamaha GrandTouch). Mid-range use plastic keys with weighted hammers.
 
-### Why They Don't Use Actuators
+### Why They Don't Use Cams
 
-1. **Cost.** A hammer is a piece of molded plastic/metal with a weight. It costs cents. A voice coil actuator + driver + sensors + power supply costs tens of dollars per key. For an 88-key piano, that's thousands of dollars vs. hundreds.
-2. **Reliability.** A hammer action is passive — no power, no electronics, no software. It works for decades. An actuator system has 88 motors, 88 drivers, and a control system that can fail.
-3. **Feel.** A real hammer provides the correct *inertial* feel — the mass of the hammer accelerating as you press. An actuator can simulate static force, but simulating the hammer's momentum and the way it interacts with the key is much harder. Pianists can tell the difference.
-4. **Power.** 88 voice coils drawing current would need a large power supply and would generate heat. A hammer action uses no power.
+1. **Inertia.** A hammer provides the correct *inertial* feel — the mass of the hammer accelerating as you press. A cam + spring cannot reproduce this (the force depends on position, not acceleration). Pianists can tell the difference, especially when playing fast.
+2. **Simplicity.** A hammer is a single pivoting lever with a weight. It's simpler to manufacture and more robust than a cam + follower + spring + lever.
+3. **The force profile emerges for free.** If you build a hammer with the right mass and geometry, you get the right force profile automatically. With a cam, you have to design the profile explicitly, which is extra work.
+4. **Tradition and feel.** Pianists expect a hammer action. A cam action would feel subtly different (no inertia), and manufacturers optimize for the feel pianists recognize.
 
 ### The Key Insight
 
-Manufacturers replicate the **mechanics** (hammer, lever, escapement), not the **force profile**. The force profile *emerges* from the mechanics — if you build a hammer with the right mass and geometry, you get the right force profile for free. This is simpler, cheaper, and more reliable than measuring the force and reproducing it with an actuator.
-
-This project does the opposite: it measures the force profile and reproduces it with an actuator, without building the mechanical action. That's a valid approach for a research/haptics project, but it's not how manufacturers build pianos, because the mechanical approach is better for a product.
+Manufacturers replicate the **mechanics of a real piano** (hammer, lever, escapement), not the **force profile**. The force profile *emerges* from the hammer's mass and geometry. This project does the opposite: it measures the force profile and reproduces it with a cam, without a hammer. That's a different mechanical approach — it's cheaper and more flexible (you can change the feel by swapping the cam), but it can't reproduce the hammer's inertia.
 
 ## Why This Project Is Worth Doing
 
-- **Learn haptics:** Force-feedback control is used in surgical robots, flight simulators, and VR controllers. This is a hands-on way to learn it.
-- **Understand piano actions:** Measuring a real piano key teaches you more about the physics than reading about it.
-- **Explore an alternative:** The actuator approach could, in principle, simulate *any* keyboard feel (piano, organ, harpsichord, synth) by loading a different force profile — something a mechanical hammer action cannot do. That's the long-term promise: one physical key that can feel like any instrument.
+- **Learn cam design:** Cams are used everywhere in mechanical engineering (engines, printers, manufacturing machines). Designing a cam to produce a specific force profile is a practical, hands-on way to learn it.
+- **Understand piano actions:** Measuring a real piano key and designing a mechanism to match it teaches you more about the physics than reading about it.
+- **A swappable feel:** The cam approach can simulate *any* keyboard feel by swapping the cam — piano, organ (constant force, no let-off), harpsichord (light, plucky), synth (very light). A hammer action can only feel like a piano. One physical keyboard that can feel like any instrument is the long-term promise.
 
 ## Project Status
 
@@ -148,8 +159,8 @@ This project does the opposite: it measures the force profile and reproduces it 
 ## Getting Started (If You Want to Build It)
 
 1. **Phase 1:** Build the measurement rig. Get a clean force-displacement curve from a real piano key.
-2. **Phase 2:** Build the simulation rig. Start with a single key and a voice coil. Get the static force profile working first, then work on the dynamic response.
-3. **Iterate:** Compare the simulated feel to the real piano. Tune the control loop until the let-off feels crisp.
+2. **Phase 2:** Design the cam. Start with a single key. 3D print the cam, test it with the load cell rig, and iterate until the force profile matches.
+3. **Phase 3:** Build the keyboard. Scale up to more keys, reusing the cam design.
 
 ## License
 
