@@ -65,6 +65,10 @@ By shaping the cam correctly, you can reproduce any force-displacement curve. Th
 - A spring pushes the follower against the cam.
 - As you press the key, the lever moves the follower along the cam, and the spring resistance (shaped by the cam) is what you feel.
 
+### A Compliant Mechanism
+
+The final product is a **mechanical linkage** — key → lever → follower → cam → spring — and it is specifically a **compliant mechanism**. That means the motion and force don't come from rigid parts pivoting on pins alone; they come from a flexible element deforming. Here the spring is the compliant element: it stores energy as it compresses and returns it as force at the key. The cam's job is to program *how* the spring deforms at each key position, which is what sets the force you feel. A rigid linkage would only transmit motion; the compliance is what creates the force profile. The spring is the mechanism, not just a return spring — the whole feel is encoded in how it flexes against the cam.
+
 ### The Let-Off (Escapement)
 
 The sudden force drop at let-off is the hardest part to reproduce mechanically. Two options:
