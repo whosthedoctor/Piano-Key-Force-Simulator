@@ -14,3 +14,17 @@ I mapped out the specific parts I needed based on the project description. It wi
 
 
 **Total time spent: 1h**
+
+
+## November 28, 2026
+
+I found all the parts and added all of the additional and smaller parts to a new Google Sheet.
+
+<img width="3024" height="4032" alt="IMG_2753" src="https://github.com/user-attachments/assets/284f8eee-9fca-4c3a-b58a-cae128581bfd" />
+<img width="3024" height="4032" alt="IMG_2752" src="https://github.com/user-attachments/assets/9de004d1-195e-460a-9b95-79a126531780" />
+<img width="3024" height="4032" alt="IMG_2751" src="https://github.com/user-attachments/assets/a1701d08-701f-42ff-84e3-c1577c20d7c5" />
+<img width="6048" height="8064" alt="IMG_2750" src="https://github.com/user-attachments/assets/f16af7a5-f35c-438e-a010-2e51fa9d0f27" />
+
+[Key Force - Fabricate BOM.csv](https://github.com/user-attachments/files/35557779/Key.Force.-.Fabricate.BOM.csv)
+
+**Total time spent: 4h**
