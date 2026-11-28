@@ -10,7 +10,7 @@ total_time: ""
 
 I mapped out the specific parts I needed based on the project description. It will be based on a stepper motor on a linear rail that will push the key.
 
-<img width="5184" height="6912" alt="IMG_2749" src="https://github.com/user-attachments/assets/2418b30d-4fa7-4dcd-b029-399811799e99" />
+<img width="1000" height="1333" alt="IMG_2749" src="https://github.com/user-attachments/assets/2418b30d-4fa7-4dcd-b029-399811799e99" />
 
 
 **Total time spent: 1h**
