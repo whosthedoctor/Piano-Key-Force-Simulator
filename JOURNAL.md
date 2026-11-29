@@ -28,3 +28,14 @@ I found all the parts and added all of the additional and smaller parts to a new
 [Key Force - Fabricate BOM.csv](https://github.com/user-attachments/files/35557779/Key.Force.-.Fabricate.BOM.csv)
 
 **Total time spent: 4h**
+
+## November 28, 2026, pt. 2
+
+I 3d modeled the entire testing rig and assembled it in Onshape. 
+
+https://github.com/user-attachments/assets/f7f74dc8-a17a-443f-8657-17afec010532
+
+<img width="845" height="712" alt="Screenshot 2026-11-28 at 9 08 47 PM" src="https://github.com/user-attachments/assets/328ee010-dc21-43c7-a2f2-f1275b7f087d" />
+
+
+
