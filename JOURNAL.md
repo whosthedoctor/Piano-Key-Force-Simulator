@@ -22,8 +22,12 @@ I found all the parts and added all of the additional and smaller parts to a new
 
 <img width="1000" height="1333" alt="IMG_2753" src="https://github.com/user-attachments/assets/284f8eee-9fca-4c3a-b58a-cae128581bfd" />
 <img width="1000" height="1333" alt="IMG_2752" src="https://github.com/user-attachments/assets/9de004d1-195e-460a-9b95-79a126531780" />
+<img width="5184" height="6912" alt="IMG_2755" src="https://github.com/user-attachments/assets/cc7ca9fc-7104-4de9-a864-3edd1bf423ad" />
+<img width="5184" height="6912" alt="IMG_2756" src="https://github.com/user-attachments/assets/0c5aa1a4-9bbb-4d83-973c-f1dcb7551f05" />
+<img width="3024" height="4032" alt="IMG_2757" src="https://github.com/user-attachments/assets/f09ca41a-c163-400e-af18-a97db488ae99" />
 <img width="1000" height="1333" alt="IMG_2751" src="https://github.com/user-attachments/assets/a1701d08-701f-42ff-84e3-c1577c20d7c5" />
 <img width="1000" height="1333" alt="IMG_2750" src="https://github.com/user-attachments/assets/f16af7a5-f35c-438e-a010-2e51fa9d0f27" />
+<img width="5184" height="6912" alt="IMG_2754" src="https://github.com/user-attachments/assets/b0a951ec-a99b-4266-8616-b1e7846c8435" />
 
 [Key Force - Fabricate BOM.csv](https://github.com/user-attachments/files/35557779/Key.Force.-.Fabricate.BOM.csv)
 
@@ -37,5 +41,5 @@ https://github.com/user-attachments/assets/f7f74dc8-a17a-443f-8657-17afec010532
 
 <img width="845" height="712" alt="Screenshot 2026-11-28 at 9 08 47 PM" src="https://github.com/user-attachments/assets/328ee010-dc21-43c7-a2f2-f1275b7f087d" />
 
-
+**Total time spent: 3h**
 
