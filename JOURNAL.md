@@ -51,3 +51,12 @@ I wired and made the entire thing in KiCad, and the schematic is attached below.
 
 **Total time spent: 2h**
 
+## November 2, 2026
+
+I 3d modeled the electronics and other small parts in Onshape, as they are required by the rules of the project. Additionally, the firmware is being written.
+
+<img width="802" height="709" alt="Screenshot 2026-12-02 at 6 17 49 PM" src="https://github.com/user-attachments/assets/1a765902-b14b-4cbb-9233-93bc0737c0f6" />
+
+<img width="234" height="190" alt="image" src="https://github.com/user-attachments/assets/03857ece-dc30-4c02-9d8d-849da01ff654" />
+
+**Total Time Spent: 3h**
