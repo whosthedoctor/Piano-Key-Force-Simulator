@@ -55,8 +55,8 @@ I wired and made the entire thing in KiCad, and the schematic is attached below.
 
 I 3d modeled the electronics and other small parts in Onshape, as they are required by the rules of the project. Additionally, the firmware is being written.
 
-<img width="802" height="709" alt="Screenshot 2026-12-02 at 6 17 49 PM" src="https://github.com/user-attachments/assets/1a765902-b14b-4cbb-9233-93bc0737c0f6" />
+<img width="928" height="619" alt="Screenshot 2026-12-02 at 6 21 10 PM" src="https://github.com/user-attachments/assets/63f10f05-8b09-45d8-be01-17f62b957578" />
 
-<img width="234" height="190" alt="image" src="https://github.com/user-attachments/assets/03857ece-dc30-4c02-9d8d-849da01ff654" />
+<img width="792" height="698" alt="Screenshot 2026-12-02 at 6 21 14 PM" src="https://github.com/user-attachments/assets/a04c1884-7110-445c-b5f0-ae5b80e21209" />
 
 **Total Time Spent: 3h**
